@@ -13,19 +13,23 @@
     </style>
   </head>
   <body>
-    <div id="hint">Нажми на лейку, чтобы полить лес!</div>
+    <div id="hint">Наведи камеру. Нажми на лейку, чтобы полить лес!</div>
 
-    <a-scene mindar-image="imageTargetSrc: ./targets.mind; uiLoading: no; uiError: no; uiScanning: no;" color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
+    <!-- Добавили filterMinCF и filterBeta для сглаживания (убирает тряску) -->
+    <a-scene mindar-image="imageTargetSrc: ./targets.mind; uiLoading: no; uiError: no; uiScanning: no; filterMinCF: 0.0001; filterBeta: 0.001;" color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
       
       <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
       <a-entity mindar-image-target="targetIndex: 0">
         
-        <!-- УМЕНЬШИЛИ ЛЕС до 0.005 -->
-        <a-gltf-model id="forest" rotation="0 0 0" position="0 0 0" scale="0.005 0.005 0.005" src="./forest.glb"></a-gltf-model>
+        <!-- Лес -->
+        <a-gltf-model id="forest" rotation="0 0 0" position="0 0 0" scale="0.01 0.01 0.01" src="./forest.glb"></a-gltf-model>
         
-        <!-- УМЕНЬШИЛИ ЛЕЙКУ до 0.01 -->
-        <a-gltf-model id="wateringcan" class="clickable" rotation="0 0 0" position="0.1 0 0" scale="0.01 0.01 0.01" src="./wateringcan.glb"></a-gltf-model>
+        <!-- Лейка -->
+        <a-gltf-model id="wateringcan" rotation="0 0 0" position="0.1 0 0" scale="0.02 0.02 0.02" src="./wateringcan.glb"></a-gltf-model>
+
+        <!-- НЕВИДИМАЯ КНОПКА для клика (чтобы точно попадать пальцем) -->
+        <a-entity id="click-target" position="0.1 0 0" scale="0.1 0.1 0.1" geometry="primitive: box" material="opacity: 0; transparent: true;"></a-entity>
 
       </a-entity>
     </a-scene>
@@ -35,27 +39,27 @@
         const scene = document.querySelector('a-scene');
         const forest = document.querySelector('#forest');
         const wateringCan = document.querySelector('#wateringcan');
+        const clickTarget = document.querySelector('#click-target');
         
-        // Начальный размер леса (такой же, как в scale выше)
-        let currentScale = 0.005; 
+        // Начальный размер леса
+        let currentScale = 0.01; 
 
+        // Ждем загрузки сцены
         scene.addEventListener('loaded', () => {
           
-          wateringCan.addEventListener('click', () => {
-            // Каждый клик увеличивает лес на 0.002
+          // Слушаем клик по невидимой кнопке
+          clickTarget.addEventListener('click', () => {
+            // Увеличиваем лес
             currentScale += 0.002;
-            
-            // Максимальный размер леса
-            if(currentScale > 0.02) {
-                currentScale = 0.02;
+            if(currentScale > 0.03) {
+                currentScale = 0.03;
                 document.querySelector('#hint').innerText = "Лес вырос полностью!";
             } else {
                 document.querySelector('#hint').innerText = "Поливаем... Лес растет!";
             }
-
             forest.setAttribute('scale', `${currentScale} ${currentScale} ${currentScale}`);
             
-            // Анимация лейки
+            // Анимация лейки (наклоняется)
             wateringCan.setAttribute('animation', 'property: rotation; to: 0 0 -20; dur: 200; dir: alternate; loop: 2');
           });
         });
@@ -63,11 +67,6 @@
     </script>
   </body>
 </html>
-
-
-
-
-
 
 
 
