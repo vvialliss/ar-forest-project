@@ -9,63 +9,85 @@
     
     <style>
       body { margin: 0; overflow: hidden; }
-      #hint { position: absolute; bottom: 20px; width: 100%; text-align: center; color: white; font-family: sans-serif; pointer-events: none; z-index: 100; text-shadow: 1px 1px 2px black; font-size: 18px;}
+      
+      #hint { 
+        position: absolute; bottom: 20px; width: 100%; text-align: center; 
+        color: white; font-family: sans-serif; pointer-events: none; 
+        z-index: 100; text-shadow: 1px 1px 3px black; font-size: 18px; font-weight: bold;
+      }
+
+      /* Стили для нашей невидимой кнопки поверх лейки */
+      #click-btn {
+        position: absolute;
+        top: 50%; left: 50%;
+        width: 120px; height: 120px;
+        transform: translate(-50%, -50%);
+        z-index: 999; /* Поверх 3D-сцены */
+        border-radius: 50%;
+        background: transparent; /* Полностью прозрачная */
+        border: none;
+      }
     </style>
   </head>
   <body>
-    <div id="hint">Наведи камеру. Нажми на лейку, чтобы полить лес!</div>
+    <div id="hint">Нажми на лейку!</div>
 
-    <!-- Добавляем cursor="rayOrigin: mouse; fuse: false" в сцену, чтобы она ловила касания -->
-    <a-scene mindar-image="imageTargetSrc: ./targets.mind; uiLoading: no; uiError: no; uiScanning: no; filterMinCF: 0.0001; filterBeta: 0.001;" color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false" cursor="rayOrigin: mouse;">
+    <!-- Наша невидимая кнопка, которая лежит поверх экрана -->
+    <button id="click-btn"></button>
+
+    <a-scene mindar-image="imageTargetSrc: ./targets.mind; uiLoading: no; uiError: no; uiScanning: no; filterMinCF: 0.0001; filterBeta: 0.001;" color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
       
       <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
       <a-entity mindar-image-target="targetIndex: 0">
         
-        <!-- Лес -->
-        <a-gltf-model id="forest" rotation="0 0 0" position="0 0 0" scale="0.01 0.01 0.01" src="./forest.glb"></a-gltf-model>
+        <!-- Лес (стартуем с самого маленького размера) -->
+        <a-gltf-model id="forest" rotation="0 0 0" position="0 0 0" scale="0.005 0.005 0.005" src="./forest.glb"></a-gltf-model>
         
         <!-- Лейка -->
         <a-gltf-model id="wateringcan" rotation="0 0 0" position="0.1 0 0" scale="0.02 0.02 0.02" src="./wateringcan.glb"></a-gltf-model>
-
-        <!-- НЕВИДИМАЯ КНОПКА (теперь с классом clickable и настройкой для кликов) -->
-        <a-entity id="click-target" class="clickable" position="0.1 0 0" scale="0.15 0.15 0.15" geometry="primitive: box" material="opacity: 0; transparent: true;"></a-entity>
 
       </a-entity>
     </a-scene>
 
     <script>
       document.addEventListener('DOMContentLoaded', () => {
-        const scene = document.querySelector('a-scene');
         const forest = document.querySelector('#forest');
         const wateringCan = document.querySelector('#wateringcan');
-        const clickTarget = document.querySelector('#click-target');
-        
-        let currentScale = 0.01; 
+        const hint = document.querySelector('#hint');
+        const btn = document.querySelector('#click-btn');
 
-        scene.addEventListener('loaded', () => {
+        // Этапы роста (от маленького к большому)
+        const sizes = [0.005, 0.01, 0.02]; 
+        let currentStage = 0;
+
+        // Обработчик нажатия на невидимую кнопку
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
           
-          // Ловим клики по невидимой кнопке
-          clickTarget.addEventListener('click', () => {
-            console.log("КЛИК СРАБОТАЛ!"); // Это появится в консоли, если все ок
-
-            currentScale += 0.003; // Лес будет расти чуть быстрее
+          if (currentStage < sizes.length - 1) {
+            currentStage++; // Переходим на следующий этап
             
-            if(currentScale > 0.035) {
-                currentScale = 0.035;
-                document.querySelector('#hint').innerText = "Лес вырос полностью!";
+            // Меняем размер леса
+            const newSize = sizes[currentStage];
+            forest.setAttribute('scale', `${newSize} ${newSize} ${newSize}`);
+
+            // Меняем текст подсказки
+            if (currentStage === 1) {
+              hint.innerText = "Лес подрос! Полей еще раз.";
             } else {
-                document.querySelector('#hint').innerText = "Поливаем... Лес растет!";
+              hint.innerText = "Лес вырос полностью! 🌳";
             }
+          } else {
+             hint.innerText = "Лес уже большой! 🌳";
+          }
 
-            // Применяем новый масштаб
-            forest.setAttribute('scale', `${currentScale} ${currentScale} ${currentScale}`);
-            
-            // Анимация покачивания лейки (чтобы было видно, что клик сработал)
-            wateringCan.setAttribute('animation', 'property: rotation; to: 0 0 -25; dur: 150; dir: alternate; loop: 4');
-          });
+          // Анимация наклона лейки (чтобы было видно, что полив прошел)
+          wateringCan.setAttribute('animation', 'property: rotation; to: 0 0 -30; dur: 200; dir: alternate; loop: 2');
         });
       });
     </script>
   </body>
 </html>
+
+
