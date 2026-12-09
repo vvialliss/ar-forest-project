@@ -33,16 +33,23 @@
 
       <a-entity mindar-image-target="targetIndex: 0">
         
-        <!-- ТРИ ДЕРЕВА (дублируем модель леса) -->
-        <!-- Дерево 1 (левое) -->
-        <a-gltf-model id="tree1" rotation="0 0 0" position="-0.15 0 0" scale="0.003 0.003 0.003" src="./forest2.glb"></a-gltf-model>
-        <!-- Дерево 2 (центральное) -->
-        <a-gltf-model id="tree2" rotation="0 0 0" position="0 0 0" scale="0.003 0.003 0.003" src="./forest2.glb"></a-gltf-model>
-        <!-- Дерево 3 (правое) -->
-        <a-gltf-model id="tree3" rotation="0 0 0" position="0.15 0 0" scale="0.003 0.003 0.003" src="./forest2.glb"></a-gltf-model>
+        <!-- ДЕРЕВО 1 (Левое, изначально маленькое) -->
+        <a-entity id="tree1" position="-0.15 0 0" scale="0.003 0.003 0.003">
+            <a-gltf-model src="./forest2.glb"></a-gltf-model>
+        </a-entity>
         
-        <!-- ЛЕЙКА (начинает путь слева) -->
-        <a-gltf-model id="wateringcan" rotation="0 0 0" position="-0.25 0 0" scale="0.01 0.01 0.01" src="./water2.glb"></a-gltf-model>
+        <!-- ДЕРЕВО 2 (Центральное) -->
+        <a-entity id="tree2" position="0 0 0" scale="0.003 0.003 0.003">
+            <a-gltf-model src="./forest2.glb"></a-gltf-model>
+        </a-entity>
+        
+        <!-- ДЕРЕВО 3 (Правое) -->
+        <a-entity id="tree3" position="0.15 0 0" scale="0.003 0.003 0.003">
+            <a-gltf-model src="./forest2.glb"></a-gltf-model>
+        </a-entity>
+        
+        <!-- ЛЕЙКА (стартует слева) -->
+        <a-gltf-model id="wateringcan" rotation="0 0 0" position="-0.25 0 0" scale="0.015 0.015 0.015" src="./water2.glb"></a-gltf-model>
 
       </a-entity>
     </a-scene>
@@ -56,41 +63,42 @@
         const hint = document.querySelector('#hint');
         const btn = document.querySelector('#water-btn');
 
-        // Этапы: 0 - ничего, 1 - полито 1 дерево, 2 - полито 2, 3 - полито 3
         let stage = 0;
 
         btn.addEventListener('click', (e) => {
           e.preventDefault();
           
           if (stage === 0) {
-            // Подносим лейку к 1 дереву и растим его
-            wateringCan.setAttribute('position', '-0.15 0 0');
+            // Лейка летит к 1 дереву, дерево растет
+            wateringCan.setAttribute('position', '-0.15 0.05 0');
             tree1.setAttribute('scale', '0.008 0.008 0.008');
             hint.innerText = "Поливаем первое дерево...";
             stage = 1;
           } 
           else if (stage === 1) {
-            // Подносим ко 2 дереву
-            wateringCan.setAttribute('position', '0 0 0');
+            // Лейка летит ко 2 дереву, дерево растет
+            wateringCan.setAttribute('position', '0 0.05 0');
             tree2.setAttribute('scale', '0.008 0.008 0.008');
             hint.innerText = "Поливаем второе дерево...";
             stage = 2;
           } 
           else if (stage === 2) {
-            // Подносим к 3 дереву
-            wateringCan.setAttribute('position', '0.15 0 0');
+            // Лейка летит к 3 дереву, дерево растет
+            wateringCan.setAttribute('position', '0.15 0.05 0');
             tree3.setAttribute('scale', '0.008 0.008 0.008');
             hint.innerText = "Поливаем третье дерево...";
             stage = 3;
           } 
           else if (stage === 3) {
-            // Все готово
+            // Конец
             hint.innerText = "Деревья политы! 🌳🌳🌳";
-            btn.style.display = 'none'; // Прячем кнопку, задание выолнено
-            stage = 4;
+            btn.style.display = 'none';
+
+
+stage = 4;
           }
 
-          // Наклоняем лейку (эффект полива)
+          // Наклоняем ТОЛЬКО ЛЕЙКУ (эффект полива)
           wateringCan.setAttribute('rotation', '0 0 -30');
           setTimeout(() => { wateringCan.setAttribute('rotation', '0 0 0'); }, 500);
         });
