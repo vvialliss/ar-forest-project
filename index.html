@@ -14,21 +14,17 @@
         color: white; font-family: sans-serif; pointer-events: none; 
         z-index: 100; text-shadow: 1px 1px 4px black; font-size: 20px; font-weight: bold;
       }
-      /* Красивая кнопка полива */
       #water-btn {
         position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
         width: 220px; height: 60px; z-index: 999; background-color: #2196F3;
         color: white; border: 3px solid white; border-radius: 30px;
         font-size: 22px; font-weight: bold; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-        cursor: pointer;
       }
       #water-btn:active { background-color: #1976D2; transform: translateX(-50%) scale(0.95); }
     </style>
   </head>
   <body>
     <div id="hint">Наведи камеру на карточку!</div>
-    
-    <!-- Та самая рабочая кнопка -->
     <button id="water-btn">Полить 💧</button>
 
     <a-scene mindar-image="imageTargetSrc: ./targets.mind; uiLoading: no; uiError: no; uiScanning: no; filterMinCF: 0.0001; filterBeta: 0.001;" color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
@@ -37,31 +33,28 @@
 
       <a-entity mindar-image-target="targetIndex: 0">
         
-        <!-- Лес (начинаем с маленького) -->
+        <!-- Твой лес. ВАЖНО: здесь теперь forest2.glb -->
         <a-gltf-model id="forest" rotation="0 0 0" position="0 0 0" scale="0.005 0.005 0.005" src="./forest2.glb"></a-gltf-model>
         
-        <!-- Лейка (стоит там же, где лес) -->
-        <a-gltf-model id="wateringcan" rotation="0 0 0" position="0.05 0 0" scale="0.01 0.01 0.01" src="./water2.glb"></a-gltf-model>
+        <!-- Твоя лейка. ВАЖНО: здесь теперь water2.glb -->
+        <a-gltf-model id="wateringcan" rotation="0 0 0" position="0.08 0 0" scale="0.01 0.01 0.01" src="./water2.glb"></a-gltf-model>
 
       </a-entity>
     </a-scene>
 
     <script>
       document.addEventListener('DOMContentLoaded', () => {
-        const forest = document.querySelector('#forest2');
-        const wateringCan = document.querySelector('#water2');
+        const forest = document.querySelector('#forest');
+        const wateringCan = document.querySelector('#wateringcan');
         const hint = document.querySelector('#hint');
         const btn = document.querySelector('#water-btn');
 
-        // 3 этапа роста: маленький, средний, большой
         const sizes = [0.005, 0.01, 0.02]; 
         let currentStage = 0;
 
-        // Обработчик нажатия на кнопку
         btn.addEventListener('click', (e) => {
           e.preventDefault();
           
-          // 1. Растим лес
           if (currentStage < sizes.length - 1) {
             currentStage++; 
             const newSize = sizes[currentStage];
@@ -73,10 +66,9 @@
              hint.innerText = "Лес уже большой! 🌳";
           }
 
-          // 2. Наклоняем лейку (поливаем)
-          water2.setAttribute('rotation', '0 0 -30');
+          wateringCan.setAttribute('rotation', '0 0 -30');
           setTimeout(() => {
-              water2.setAttribute('rotation', '0 0 0'); 
+              wateringCan.setAttribute('rotation', '0 0 0'); 
           }, 500);
         });
       });
@@ -85,4 +77,4 @@
 </html>
 
 
-Валерия Егорова
+
