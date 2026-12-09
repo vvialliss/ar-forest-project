@@ -12,73 +12,91 @@
       #hint { 
         position: absolute; top: 20px; width: 100%; text-align: center; 
         color: white; font-family: sans-serif; pointer-events: none; 
-        z-index: 100; text-shadow: 1px 1px 4px black; font-size: 20px; font-weight: bold;
+        z-index: 100; text-shadow: 1px 1px 4px black; font-size: 22px; font-weight: bold;
       }
+      #water-btn {
+        position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+        width: 250px; height: 60px; z-index: 999; background-color: #2196F3;
+        color: white; border: 3px solid white; border-radius: 30px;
+        font-size: 20px; font-weight: bold; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+      }
+      #water-btn:active { background-color: #1976D2; transform: translateX(-50%) scale(0.95); }
     </style>
   </head>
   <body>
-    <div id="hint">Нажми пальцем на лейку, чтобы полить дерево!</div>
+    <div id="hint">Наведи камеру на карточку!</div>
+    <button id="water-btn">Поднести лейку 💧</button>
 
-    <!-- Добавили cursor="rayOrigin: mouse", чтобы ловить клики на iPhone -->
-    <a-scene mindar-image="imageTargetSrc: ./targets.mind; uiLoading: no; uiError: no; uiScanning: no; filterMinCF: 0.0001; filterBeta: 0.001;" color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false" cursor="rayOrigin: mouse">
+    <a-scene mindar-image="imageTargetSrc: ./targets.mind; uiLoading: no; uiError: no; uiScanning: no; filterMinCF: 0.0001; filterBeta: 0.001;" color-space="sRGB" renderer="colorManagement: true" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
       
       <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
       <a-entity mindar-image-target="targetIndex: 0">
         
-        <!-- Лес (начинаем с маленького размера 0.005) -->
-        <a-gltf-model id="forest" rotation="0 0 0" position="0 0 0" scale="0.005 0.005 0.005" src="./forest2.glb"></a-gltf-model>
+        <!-- ТРИ ДЕРЕВА (дублируем модель леса) -->
+        <!-- Дерево 1 (левое) -->
+        <a-gltf-model id="tree1" rotation="0 0 0" position="-0.15 0 0" scale="0.003 0.003 0.003" src="./forest2.glb"></a-gltf-model>
+        <!-- Дерево 2 (центральное) -->
+        <a-gltf-model id="tree2" rotation="0 0 0" position="0 0 0" scale="0.003 0.003 0.003" src="./forest2.glb"></a-gltf-model>
+        <!-- Дерево 3 (правое) -->
+        <a-gltf-model id="tree3" rotation="0 0 0" position="0.15 0 0" scale="0.003 0.003 0.003" src="./forest2.glb"></a-gltf-model>
         
-        <!-- Лейка (наша кликабельная цель) -->
-        <a-gltf-model id="wateringcan" class="clickable" rotation="0 0 0" position="0.08 0 0" scale="0.015 0.015 0.015" src="./water2.glb"></a-gltf-model>
-
-        <!-- Невидимая зона для клика (чтобы точно попасть пальцем по лейке) -->
-        <a-entity id="click-target" class="clickable" position="0.08 0 0" scale="0.06 0.06 0.06" geometry="primitive: box" material="opacity: 0; transparent: true;"></a-entity>
+        <!-- ЛЕЙКА (начинает путь слева) -->
+        <a-gltf-model id="wateringcan" rotation="0 0 0" position="-0.25 0 0" scale="0.01 0.01 0.01" src="./water2.glb"></a-gltf-model>
 
       </a-entity>
     </a-scene>
 
     <script>
       document.addEventListener('DOMContentLoaded', () => {
-        const scene = document.querySelector('a-scene');
-        const forest = document.querySelector('#forest');
+        const tree1 = document.querySelector('#tree1');
+        const tree2 = document.querySelector('#tree2');
+        const tree3 = document.querySelector('#tree3');
         const wateringCan = document.querySelector('#wateringcan');
-        const clickTarget = document.querySelector('#click-target');
         const hint = document.querySelector('#hint');
+        const btn = document.querySelector('#water-btn');
 
-        const sizes = [0.005, 0.01, 0.02]; 
-        let currentStage = 0;
+        // Этапы: 0 - ничего, 1 - полито 1 дерево, 2 - полито 2, 3 - полито 3
+        let stage = 0;
 
-        scene.addEventListener('loaded', () => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
           
-          // Слушаем клик по невидимой зоне над лейкой
-          clickTarget.addEventListener('click', () => {
-            
-            // 1. Меняем размер леса
-            if (currentStage < sizes.length - 1) {
-              currentStage++; 
-              const newSize = sizes[currentStage];
-              forest.setAttribute('scale', `${newSize} ${newSize} ${newSize}`);
+          if (stage === 0) {
+            // Подносим лейку к 1 дереву и растим его
+            wateringCan.setAttribute('position', '-0.15 0 0');
+            tree1.setAttribute('scale', '0.008 0.008 0.008');
+            hint.innerText = "Поливаем первое дерево...";
+            stage = 1;
+          } 
+          else if (stage === 1) {
+            // Подносим ко 2 дереву
+            wateringCan.setAttribute('position', '0 0 0');
+            tree2.setAttribute('scale', '0.008 0.008 0.008');
+            hint.innerText = "Поливаем второе дерево...";
+            stage = 2;
+          } 
+          else if (stage === 2) {
+            // Подносим к 3 дереву
+            wateringCan.setAttribute('position', '0.15 0 0');
+            tree3.setAttribute('scale', '0.008 0.008 0.008');
+            hint.innerText = "Поливаем третье дерево...";
+            stage = 3;
+          } 
+          else if (stage === 3) {
+            // Все готово
+            hint.innerText = "Деревья политы! 🌳🌳🌳";
+            btn.style.display = 'none'; // Прячем кнопку, задание выолнено
+            stage = 4;
+          }
 
-              if (currentStage === 1) hint.innerText = "Поливаем... Лес подрос!";
-              else hint.innerText = "Лес вырос полностью! 🌳";
-            } else {
-               hint.innerText = "Лес уже большой! 🌳";
-            }
-
-            // 2. Анимация наклона лейки
-            wateringCan.setAttribute('rotation', '0 0 -30');
-            setTimeout(() => {
-                wateringCan.setAttribute('rotation', '0 0 0'); 
-            }, 500);
-            
-          });
+          // Наклоняем лейку (эффект полива)
+          wateringCan.setAttribute('rotation', '0 0 -30');
+          setTimeout(() => { wateringCan.setAttribute('rotation', '0 0 0'); }, 500);
         });
       });
     </script>
   </body>
 </html>
-
-
 
 
